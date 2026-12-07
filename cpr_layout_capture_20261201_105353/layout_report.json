@@ -1,0 +1,1372 @@
+{
+  "screens": [
+    {
+      "screen": "screen-card screen-ready",
+      "heading": "Ready to Start",
+      "correction": "",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [],
+      "controls": [
+        {
+          "label": "refresh",
+          "x": 917,
+          "y": 303,
+          "width": 42,
+          "height": 42,
+          "bottom": 345
+        },
+        {
+          "label": "play_arrow\nStart training",
+          "x": 491,
+          "y": 452,
+          "width": 540,
+          "height": 55,
+          "bottom": 506
+        }
+      ],
+      "screenshot": "01_Ready_to_Start.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-0",
+      "heading": "Check for Responsiveness",
+      "correction": "Gently shake the shoulders and ask if they are okay.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 187,
+          "width": 711,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "02_Check_for_Responsiveness.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-0",
+      "heading": "Check for Responsiveness",
+      "correction": "Gently shake the shoulders and ask if they are okay.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        801
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 759,
+        "bottom": 791
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 187,
+          "width": 711,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 708,
+          "width": 48,
+          "height": 48,
+          "bottom": 756
+        }
+      ],
+      "screenshot": "03_Check_for_Responsiveness_diagnostics_open.png",
+      "tag": "diagnostics_open"
+    },
+    {
+      "screen": "screen-card screen-paused",
+      "heading": "Paused",
+      "correction": "Training is paused; resume when you are ready.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [],
+      "controls": [
+        {
+          "label": "play_arrow\nResume training",
+          "x": 491,
+          "y": 341,
+          "width": 540,
+          "height": 55,
+          "bottom": 396
+        },
+        {
+          "label": "summarize\nEnd training and See summary",
+          "x": 491,
+          "y": 418,
+          "width": 540,
+          "height": 51,
+          "bottom": 469
+        },
+        {
+          "label": "restart_alt\nRestart training",
+          "x": 491,
+          "y": 491,
+          "width": 540,
+          "height": 51,
+          "bottom": 542
+        }
+      ],
+      "screenshot": "04_Paused.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-1",
+      "heading": "Check for Pulse",
+      "correction": "Feel for a carotid pulse while watching for breathing.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 427,
+          "y": 223,
+          "width": 667,
+          "height": 375,
+          "bottom": 598
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "05_Check_for_Pulse.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-1",
+      "heading": "Wrong Finger Placement",
+      "correction": "Place two fingers beside the windpipe on the side of the neck.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 427,
+          "y": 187,
+          "width": 667,
+          "height": 375,
+          "bottom": 562
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "06_Wrong_Finger_Placement.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-2",
+      "heading": "Check Breathing",
+      "correction": "Tilt the head and check for normal breathing and a pulse.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 187,
+          "width": 711,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "07_Check_Breathing.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-3",
+      "heading": "Place AED Pads",
+      "correction": "Turn on the AED and attach both pads.",
+      "review": "",
+      "aed_status": "Waiting for contact on both pad sensors.",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 135,
+          "y": 224,
+          "width": 711,
+          "height": 234,
+          "bottom": 457
+        }
+      ],
+      "controls": [
+        {
+          "label": "check_circle\nPads placed \u2014 Continue",
+          "x": 944,
+          "y": 235,
+          "width": 496,
+          "height": 74,
+          "bottom": 309
+        },
+        {
+          "label": "arrow_forward\nNo AED available \u2014 Continue CPR",
+          "x": 944,
+          "y": 321,
+          "width": 496,
+          "height": 74,
+          "bottom": 394
+        },
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "08_Place_AED_Pads_Waiting_for_contact_on_both_pad_sensors.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-3",
+      "heading": "Adjust Pad Placement",
+      "correction": "Press both pads firmly in the indicated positions.",
+      "review": "",
+      "aed_status": "One pad detected.",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 135,
+          "y": 224,
+          "width": 711,
+          "height": 234,
+          "bottom": 457
+        }
+      ],
+      "controls": [
+        {
+          "label": "check_circle\nPads placed \u2014 Continue",
+          "x": 944,
+          "y": 235,
+          "width": 496,
+          "height": 74,
+          "bottom": 309
+        },
+        {
+          "label": "arrow_forward\nNo AED available \u2014 Continue CPR",
+          "x": 944,
+          "y": 321,
+          "width": 496,
+          "height": 74,
+          "bottom": 394
+        },
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "09_Adjust_Pad_Placement_One_pad_detected.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-3",
+      "heading": "Place AED Pads",
+      "correction": "Pad contact detected on both sensors.",
+      "review": "",
+      "aed_status": "Both pad sensors detected.",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 135,
+          "y": 224,
+          "width": 711,
+          "height": 234,
+          "bottom": 457
+        }
+      ],
+      "controls": [
+        {
+          "label": "check_circle\nPads placed \u2014 Continue",
+          "x": 944,
+          "y": 235,
+          "width": 496,
+          "height": 74,
+          "bottom": 309
+        },
+        {
+          "label": "arrow_forward\nNo AED available \u2014 Continue CPR",
+          "x": 944,
+          "y": 321,
+          "width": 496,
+          "height": 74,
+          "bottom": 394
+        },
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "10_Place_AED_Pads_Both_pad_sensors_detected.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-3",
+      "heading": "AED Analysis",
+      "correction": "Clear the person and follow the AED prompts; this manikin cannot analyze heart rhythm.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [],
+      "controls": [
+        {
+          "label": "bolt\nAED Advises a Shock",
+          "x": 944,
+          "y": 192,
+          "width": 496,
+          "height": 74,
+          "bottom": 266
+        },
+        {
+          "label": "arrow_forward\nNo Shock Advised \u2014 Begin CPR",
+          "x": 944,
+          "y": 278,
+          "width": 496,
+          "height": 74,
+          "bottom": 352
+        },
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "11_AED_Analysis.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-3",
+      "heading": "Clear for Shock",
+      "correction": "Shock only if advised by the AED; keep everyone clear, as this site cannot deliver a shock.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [],
+      "controls": [
+        {
+          "label": "arrow_forward\nShock Delivered \u2014 Begin CPR",
+          "x": 944,
+          "y": 235,
+          "width": 496,
+          "height": 74,
+          "bottom": 309
+        },
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "12_Clear_for_Shock.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-4",
+      "heading": "Interlock Your Fingers",
+      "correction": "Place your other hand on top and interlock your fingers.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 510,
+          "y": 187,
+          "width": 501,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "13_Interlock_Your_Fingers.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-5",
+      "heading": "Adjust Hand Placement",
+      "correction": "Place the heel of your lower hand in the center of the chest on the lower half of the breastbone, avoiding pressure that is too low.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 194,
+          "width": 711,
+          "height": 400,
+          "bottom": 594
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "14_Adjust_Hand_Placement.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-5",
+      "heading": "Position Your Body",
+      "correction": "Position your shoulders above your hands and lock your elbows",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 187,
+          "width": 711,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "15_Position_Your_Body.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-6",
+      "heading": "Perform 30 Chest Compressions",
+      "correction": "Press hard and fast with your arms straight, allowing full recoil.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 187,
+          "width": 711,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "16_Perform_30_Chest_Compressions.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-6",
+      "heading": "Adjust Hand Placement",
+      "correction": "Keep both hands centered over the lower half of the breastbone, moving them up if they are too low.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 194,
+          "width": 711,
+          "height": 400,
+          "bottom": 594
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "17_Adjust_Hand_Placement.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-6",
+      "heading": "Press Deeper",
+      "correction": "Push down at least 2 inches (5 cm), then let the chest rise completely.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 194,
+          "width": 711,
+          "height": 400,
+          "bottom": 594
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "18_Press_Deeper.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-6",
+      "heading": "Speed Up",
+      "correction": "Aim for 100\u2013120 compressions per minute, keeping an even rhythm.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 187,
+          "width": 711,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "19_Speed_Up.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-6",
+      "heading": "Slow Down",
+      "correction": "Aim for 100\u2013120 compressions per minute with a steady, controlled rhythm.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 194,
+          "width": 711,
+          "height": 400,
+          "bottom": 594
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "20_Slow_Down.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-training training-step-7",
+      "heading": "Give Two Breaths",
+      "correction": "Open the airway, give two gentle breaths, and watch for chest rise.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 187,
+          "width": 711,
+          "height": 400,
+          "bottom": 587
+        }
+      ],
+      "controls": [
+        {
+          "label": "pause",
+          "x": 113,
+          "y": 637,
+          "width": 48,
+          "height": 48,
+          "bottom": 685
+        }
+      ],
+      "screenshot": "21_Give_Two_Breaths.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-summary",
+      "heading": "Training Summary",
+      "correction": "Training is complete; review recorded mistakes or restart.",
+      "review": "",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [],
+      "controls": [
+        {
+          "label": "restart_alt\nRestart",
+          "x": 491,
+          "y": 454,
+          "width": 540,
+          "height": 55,
+          "bottom": 509
+        },
+        {
+          "label": "fact_check\nMistake Review",
+          "x": 491,
+          "y": 519,
+          "width": 540,
+          "height": 55,
+          "bottom": 574
+        }
+      ],
+      "screenshot": "22_Training_Summary.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-review",
+      "heading": "Wrong Finger Placement",
+      "correction": "Place your index and middle fingers on the side of the neck, just beside the windpipe.",
+      "review": "Mistake 1 of 7",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 235,
+          "width": 711,
+          "height": 400,
+          "bottom": 635
+        }
+      ],
+      "controls": [
+        {
+          "label": "arrow_forward\nNext Mistake",
+          "x": 381,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        },
+        {
+          "label": "Back to Summary",
+          "x": 767,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        }
+      ],
+      "screenshot": "23_Wrong_Finger_Placement_Mistake_1_of_7.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-review",
+      "heading": "Adjust Pad Placement",
+      "correction": "Press both pads firmly in the indicated positions.",
+      "review": "Mistake 2 of 7",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 228,
+          "width": 711,
+          "height": 400,
+          "bottom": 628
+        }
+      ],
+      "controls": [
+        {
+          "label": "arrow_forward\nNext Mistake",
+          "x": 381,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        },
+        {
+          "label": "Back to Summary",
+          "x": 767,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        }
+      ],
+      "screenshot": "24_Adjust_Pad_Placement_Mistake_2_of_7.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-review",
+      "heading": "Adjust Hand Placement",
+      "correction": "Place the heel of your lower hand in the center of the chest on the lower half of the breastbone, avoiding pressure that is too low.",
+      "review": "Mistake 3 of 7",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 235,
+          "width": 711,
+          "height": 400,
+          "bottom": 635
+        }
+      ],
+      "controls": [
+        {
+          "label": "arrow_forward\nNext Mistake",
+          "x": 381,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        },
+        {
+          "label": "Back to Summary",
+          "x": 767,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        }
+      ],
+      "screenshot": "25_Adjust_Hand_Placement_Mistake_3_of_7.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-review",
+      "heading": "Adjust Hand Placement",
+      "correction": "Keep both hands centered over the lower half of the breastbone, moving them up if they are too low.",
+      "review": "Mistake 4 of 7",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 235,
+          "width": 711,
+          "height": 400,
+          "bottom": 635
+        }
+      ],
+      "controls": [
+        {
+          "label": "arrow_forward\nNext Mistake",
+          "x": 381,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        },
+        {
+          "label": "Back to Summary",
+          "x": 767,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        }
+      ],
+      "screenshot": "26_Adjust_Hand_Placement_Mistake_4_of_7.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-review",
+      "heading": "Press Deeper",
+      "correction": "Push down at least 2 inches (5 cm), then let the chest rise completely.",
+      "review": "Mistake 5 of 7",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 235,
+          "width": 711,
+          "height": 400,
+          "bottom": 635
+        }
+      ],
+      "controls": [
+        {
+          "label": "arrow_forward\nNext Mistake",
+          "x": 381,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        },
+        {
+          "label": "Back to Summary",
+          "x": 767,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        }
+      ],
+      "screenshot": "27_Press_Deeper_Mistake_5_of_7.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-review",
+      "heading": "Speed Up",
+      "correction": "Aim for 100\u2013120 compressions per minute, keeping an even rhythm.",
+      "review": "Mistake 6 of 7",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 228,
+          "width": 711,
+          "height": 400,
+          "bottom": 628
+        }
+      ],
+      "controls": [
+        {
+          "label": "arrow_forward\nNext Mistake",
+          "x": 381,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        },
+        {
+          "label": "Back to Summary",
+          "x": 767,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        }
+      ],
+      "screenshot": "28_Speed_Up_Mistake_6_of_7.png",
+      "tag": ""
+    },
+    {
+      "screen": "screen-card screen-review",
+      "heading": "Slow Down",
+      "correction": "Aim for 100\u2013120 compressions per minute with a steady, controlled rhythm.",
+      "review": "Mistake 7 of 7",
+      "aed_status": "",
+      "viewport": [
+        1521,
+        730
+      ],
+      "document": [
+        1521,
+        730
+      ],
+      "card": {
+        "x": 41,
+        "y": 32,
+        "width": 1440,
+        "height": 688,
+        "bottom": 720
+      },
+      "media": [
+        {
+          "x": 405,
+          "y": 235,
+          "width": 711,
+          "height": 400,
+          "bottom": 635
+        }
+      ],
+      "controls": [
+        {
+          "label": "arrow_forward\nReturn to Summary",
+          "x": 381,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        },
+        {
+          "label": "Back to Summary",
+          "x": 767,
+          "y": 650,
+          "width": 374,
+          "height": 55,
+          "bottom": 704
+        }
+      ],
+      "screenshot": "29_Slow_Down_Mistake_7_of_7.png",
+      "tag": ""
+    }
+  ],
+  "errors": []
+}
