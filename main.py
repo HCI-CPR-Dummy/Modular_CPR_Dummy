@@ -20,6 +20,21 @@ BAUD_RATE = 115200
 # False = physical ESP32
 TEST_MODE = False
 
+TEST_DISCONNECTED_SECONDS = 3.0
+TEST_CONNECTED_SCREEN_SECONDS = (
+    3.0  # Only used if optional automatic start is re-enabled.
+)
+TEST_AUTO_START = False  # Keep torso dropdown and manual Start button active.
+TEST_TORSO = "Small"  # Only used if TEST_AUTO_START is set to True.
+TEST_SENSOR_SCREEN_SECONDS = 10.0  # Every sensor/feedback demonstration scene.
+
+# TEST_MODE storyboard (each scene lasts TEST_SENSOR_SCREEN_SECONDS):
+# Pulse: gray -> wrong -> green
+# AED pads: gray -> wrong -> green -> analysis -> shock
+# Each compression set: gray -> hands -> depth -> slow -> fast -> green
+# All purely instructional screens keep their original step durations.
+
+
 TEST_READINGS = {
     "Potentiometer": 1650,
     "FSR1": 2850,
@@ -40,11 +55,20 @@ SOUND_HEARTBEAT_SECONDS = 0.75
 # a slow rate, a fast rate, and then correct compressions.
 # Or choose: "normal", "hands", "depth", "slow", "fast".
 TEST_COMPRESSION_SCENARIO = "demo"
+TEST_COMPRESSION_ERROR_SEGMENTS = (
+    (19, TEST_RATE_BPM, "hands"),
+    (19, TEST_RATE_BPM, "depth"),
+    (12, 60, "slow"),
+    (23, 140, "fast"),
+)
 
 # AED pad-placement demonstration (TEST_MODE only):
 # First no pad, then one pad, then both pads detected.
-TEST_AED_FIRST_PAD_SECONDS = 2.0
-TEST_AED_BOTH_PADS_SECONDS = 5.0
+TEST_AED_FIRST_PAD_SECONDS = TEST_SENSOR_SCREEN_SECONDS
+TEST_AED_BOTH_PADS_SECONDS = TEST_SENSOR_SCREEN_SECONDS * 2
+TEST_COMPRESSION_DEMO_SECONDS = TEST_SENSOR_SCREEN_SECONDS + sum(
+    cycles * 60.0 / bpm for cycles, bpm, _ in TEST_COMPRESSION_ERROR_SEGMENTS
+)
 
 # --------------------------------------------------
 # FUTURE CAROTID PULSE FINGER-PLACEMENT SENSOR
@@ -62,7 +86,7 @@ PULSE_SENSOR_TIMEOUT_SECONDS = 0.8
 
 # In test mode only: demonstrate the error screen first, then
 # simulate placing fingers correctly and holding them for 5 seconds.
-TEST_PULSE_WRONG_SECONDS = 10.0
+TEST_PULSE_WRONG_SECONDS = TEST_SENSOR_SCREEN_SECONDS * 2
 TEST_PULSE_WRONG_READING = 200
 TEST_PULSE_CORRECT_READING = 3500
 TEST_PULSE_THRESHOLD = 2500
@@ -225,6 +249,7 @@ class SensorReader:
     def __init__(self):
         self.connection = None
         self.buffer = b""
+        self.test_started_at = time.monotonic()
 
         self.values = {
             "Potentiometer": None,
@@ -295,7 +320,7 @@ class SensorReader:
     @property
     def is_live(self):
         if TEST_MODE:
-            return True
+            return time.monotonic() - self.test_started_at >= TEST_DISCONNECTED_SECONDS
 
         return (
             self.connection is not None
@@ -749,32 +774,36 @@ def aed_pads_detected(fsr1, fsr2):
     return fsr1 > AED_PAD_FSR_THRESHOLD and fsr2 > AED_PAD_FSR_THRESHOLD
 
 
-def simulated_compression(elapsed, torso):
+def simulated_compression(elapsed, torso, scenario=None):
     """Return test-only sensor readings for realistic error-screen demos."""
 
     limits = FSR_THRESHOLDS[torso]
     resting = 2700
-    if elapsed < 1.0:
-        return {"Potentiometer": resting, "FSR1": 0, "FSR2": 500}
+    scenario = scenario or TEST_COMPRESSION_SCENARIO
 
-    elapsed -= 1.0  # Start after one second of resting-position calibration.
-    scenario = TEST_COMPRESSION_SCENARIO
+    if scenario == "demo" and elapsed < TEST_SENSOR_SCREEN_SECONDS:
+        if torso == "Small":
+            top, bottom = 2500, 800
+        else:
+            top = (limits["top_min"] + limits["top_max"]) // 2
+            bottom = (limits["bottom_min"] + limits["bottom_max"]) // 2
+        return {"Potentiometer": resting, "FSR1": top, "FSR2": bottom}
+
+    if scenario == "demo":
+        elapsed -= TEST_SENSOR_SCREEN_SECONDS
+    elif elapsed < 1.0:
+        return {"Potentiometer": resting, "FSR1": 0, "FSR2": 500}
+    else:
+        elapsed -= 1.0
+
     bpm = TEST_RATE_BPM
 
     if scenario == "demo":
-        # Segment lengths are whole compression cycles so the simulated
-        # chest movement remains continuous across error types.
-        schedule = (
-            (6, 110, "hands"),
-            (6, 110, "depth"),
-            (7, 80, "slow"),
-            (7, 140, "fast"),
-        )
-        for cycles, segment_bpm, segment_mode in schedule:
+        for cycles, segment_bpm, segment_mode in TEST_COMPRESSION_ERROR_SEGMENTS:
             duration = cycles * 60.0 / segment_bpm
             if elapsed < duration:
-                bpm = segment_bpm
                 scenario = segment_mode
+                bpm = segment_bpm
                 break
             elapsed -= duration
         else:
@@ -789,7 +818,13 @@ def simulated_compression(elapsed, torso):
     phase = (elapsed % period) / period
     deepest = 2100 if scenario == "depth" else 1550
 
-    if phase < 0.40:
+    if scenario == "fast" and phase < 0.25:
+        pot = round(resting - (resting - deepest) * phase / 0.25)
+    elif scenario == "fast" and phase < 0.65:
+        pot = deepest
+    elif scenario == "fast" and phase < 0.90:
+        pot = round(deepest + (resting - deepest) * (phase - 0.65) / 0.25)
+    elif phase < 0.40:
         pot = round(resting - (resting - deepest) * phase / 0.40)
     elif phase < 0.75:
         pot = round(deepest + (resting - deepest) * (phase - 0.40) / 0.35)
@@ -1731,7 +1766,7 @@ def index():
 
     state = {
         "screen": "ready",
-        "torso": None,
+        "torso": None,  # The trainee must choose Small or Big in either mode.
         "step": 0,
         "deadline": None,
         "remaining": STEPS[0]["duration"],
@@ -1745,6 +1780,8 @@ def index():
         "pulse_notice": "Waiting for finger placement on the pulse sensor.",
         # One AED training stage containing pads, analysis, and optional shock.
         "aed_phase": "pads",  # pads | analysis | shock
+        "aed_phase_since": None,
+        "aed_pad_valid_since": None,
         "aed_pad_valid": False,
         "aed_sim_anchor": None,
         "aed_pad_baseline": None,
@@ -1758,6 +1795,8 @@ def index():
         "review_mistake_signatures": set(),
         "active_errors": {},
         "review_index": 0,
+        "test_scene_index": 0,
+        "test_scene_started": None,
     }
 
     widgets = {}
@@ -1790,7 +1829,7 @@ def index():
         state["active_errors"][context] = signature
 
         media_by_context = {
-            "pulse": ("Check for Pulse", "check_pulse.jpg", None),
+            "pulse": ("Check for Pulse", None, "check_pulse.jpg"),
             "aed": (
                 "AED Pad Placement",
                 "aed_pad_placement.mp4",
@@ -2029,6 +2068,9 @@ def index():
         state["active_errors"].clear()
         state["step"] = step
         state["screen"] = "training"
+        if TEST_MODE:
+            state["test_scene_index"] = 0
+            state["test_scene_started"] = time.monotonic()
         sync_error_audio()
 
         if step == AED_STEP:
@@ -2039,6 +2081,8 @@ def index():
             state["aed_phase"] = "pads"
             state["aed_pad_valid"] = False
             state["aed_sim_anchor"] = time.monotonic()
+            state["aed_phase_since"] = state["aed_sim_anchor"]
+            state["aed_pad_valid_since"] = None
             state["aed_pad_baseline"] = None
             state["aed_pad_feedback_ready"] = False
 
@@ -2086,7 +2130,16 @@ def index():
             return
         if phase != "pads":
             clear_error("aed")
+        if TEST_MODE:
+            # Keep the automated storyboard aligned if an instructor uses
+            # the optional manual AED buttons during the demo.
+            sequence = ("neutral", "wrong", "correct", "analysis", "shock")
+            state["test_scene_index"] = (
+                sequence.index(phase) if phase in ("analysis", "shock") else 0
+            )
+            state["test_scene_started"] = time.monotonic()
         state["aed_phase"] = phase
+        state["aed_phase_since"] = time.monotonic()
         draw_screen.refresh()
 
     def finish_aed_step():
@@ -2159,6 +2212,9 @@ def index():
         ) or state["step"] == RESCUE_BREATH_STEP:
             state["deadline"] = now + state["remaining"]
 
+        if TEST_MODE and state["test_scene_started"] is not None:
+            state["test_scene_started"] += pause_duration
+
         if state["step"] == AED_STEP:
             # Freeze the AED test demonstration while paused.
             if state["aed_sim_anchor"] is not None:
@@ -2186,6 +2242,9 @@ def index():
         draw_screen.refresh()
 
     def restart_training():
+        # Restart the simulated connection sequence, then wait for manual Start.
+        if TEST_MODE:
+            reader.test_started_at = time.monotonic()
         # Stop any active error sound before wiping session data.
         state["screen"] = "ready"
         sync_error_audio()
@@ -2205,6 +2264,8 @@ def index():
             pulse_notice="Waiting for finger placement on the pulse sensor.",
             aed_phase="pads",
             aed_pad_valid=False,
+            aed_phase_since=None,
+            aed_pad_valid_since=None,
             aed_sim_anchor=None,
             aed_pad_baseline=None,
             aed_pad_feedback_ready=False,
@@ -2216,6 +2277,8 @@ def index():
             review_mistake_signatures=set(),
             active_errors={},
             review_index=0,
+            test_scene_index=0,
+            test_scene_started=None,
         )
 
         draw_screen.refresh()
@@ -2496,7 +2559,16 @@ def index():
                         )
 
                         ui.label(
-                            "Press Enter to start. During training, press Esc to pause."
+                            "TEST MODE: Select a torso and click Start training (or press Enter). "
+                            "The demonstration advances automatically once started; "
+                            "press Esc to pause."
+                            if TEST_MODE and not TEST_AUTO_START
+                            else (
+                                "TEST MODE: training starts automatically after the connected "
+                                "screen. Press Enter to start sooner."
+                                if TEST_MODE
+                                else "Press Enter to start. During training, press Esc to pause."
+                            )
                         ).classes(
                             "w-full text-center text-sm text-gray-500 font-semibold"
                         )
@@ -2809,9 +2881,8 @@ def index():
 
                             if TEST_MODE:
                                 ui.label(
-                                    "TEST MODE: compression simulation "
-                                    f"({TEST_COMPRESSION_SCENARIO}). "
-                                    "The counter advances automatically."
+                                    "TEST MODE: displaying each compression "
+                                    "feedback screen for 10 seconds."
                                 ).classes("text-sm text-gray-500 font-bold")
 
                         # ------------------------------
@@ -2960,11 +3031,276 @@ def index():
     draw_screen()
 
     # --------------------------------------------------
+    # DETERMINISTIC, FULL WALKTHROUGH FOR TEST_MODE
+    # --------------------------------------------------
+
+    def test_scenes(step):
+        """List the exact 10-second demonstrations for sensor-based steps."""
+        if step == PULSE_STEP:
+            return ("neutral", "wrong", "correct")
+        if step == AED_STEP:
+            return ("neutral", "wrong", "correct", "analysis", "shock")
+        if step == COMPRESSION_STEP:
+            return ("neutral", "hands", "depth", "slow", "fast", "correct")
+        return ()
+
+    def test_advance_scene(now, scenes):
+        """Move to the next scene or step, never invoking live sensor logic."""
+        current_index = state["test_scene_index"]
+        if current_index + 1 < len(scenes):
+            state["test_scene_index"] += 1
+            state["test_scene_started"] = now
+            if state["step"] == AED_STEP:
+                next_scene = scenes[state["test_scene_index"]]
+                if next_scene in ("analysis", "shock"):
+                    clear_error("aed")
+                    state["aed_phase"] = next_scene
+                    state["aed_phase_since"] = now
+                    draw_screen.refresh()
+            return
+
+        if state["step"] == COMPRESSION_STEP:
+            tracker.count = TARGET_COMPRESSIONS
+            state["completed_sets"] += 1
+            enter_step(RESCUE_BREATH_STEP)
+        elif state["step"] == AED_STEP:
+            finish_aed_step()
+        else:
+            enter_step(state["step"] + 1)
+
+    def update_test_walkthrough(now):
+        """Drive the whole interface from fixed timing, without any ESP32.
+
+        Shows a disconnected Ready screen for 3 s, then a connected Ready
+        screen where the trainee selects their torso and clicks Start (or
+        presses Enter). After starting, training and error demonstrations
+        auto-advance; pause/resume and Mistake Review remain manual.
+        """
+        reader.poll()  # Provides simulated connection / diagnostics only.
+
+        if state["screen"] == "ready":
+            connected = reader.is_live
+            widgets["status"].set_text(reader.status)
+            widgets["connection_detail"].set_text(reader.connection_detail)
+            widgets["status"].classes(
+                add="status-connected" if connected else "status-disconnected",
+                remove="status-disconnected" if connected else "status-connected",
+            )
+            widgets["start"].set_enabled(connected and state["torso"] is not None)
+            if (
+                TEST_AUTO_START
+                and connected
+                and now - reader.test_started_at
+                >= TEST_DISCONNECTED_SECONDS + TEST_CONNECTED_SCREEN_SECONDS
+            ):
+                if state["torso"] is None:
+                    state["torso"] = TEST_TORSO
+                start_training()
+            return
+
+        if state["screen"] != "training":
+            return  # Paused/summary/review screens remain instructor-controlled.
+
+        step = state["step"]
+        scenes = test_scenes(step)
+
+        if not scenes:
+            # Non-sensor instruction and breathing screens use the normal timer.
+            if state["deadline"] is not None and now >= state["deadline"]:
+                if step == RESCUE_BREATH_STEP:
+                    if state["completed_sets"] < 2:
+                        enter_step(COMPRESSION_STEP)
+                    else:
+                        enter_step(RESCUE_BREATH_STEP + 1)
+                else:
+                    enter_step(step + 1)
+            return
+
+        scene = scenes[state["test_scene_index"]]
+        started = state["test_scene_started"]
+        elapsed = max(0.0, now - started) if started is not None else 0.0
+        remaining = max(0.0, TEST_SENSOR_SCREEN_SECONDS - elapsed)
+
+        if step == PULSE_STEP:
+            is_wrong = scene == "wrong"
+            is_correct = scene == "correct"
+            reader.values[PULSE_SENSOR_KEY] = (
+                TEST_PULSE_WRONG_READING
+                if is_wrong
+                else TEST_PULSE_CORRECT_READING if is_correct else 0
+            )
+            reader.last_pulse_reading = now
+            state["pulse_notice"] = (
+                f"Correct finger placement. Next step in {remaining:.0f} seconds."
+                if is_correct
+                else (
+                    "Move your fingers beside the windpipe."
+                    if is_wrong
+                    else "Waiting for finger placement."
+                )
+            )
+            if is_wrong:
+                record_error(
+                    "pulse",
+                    "Wrong Finger Placement",
+                    "Incorrect Finger Placement",
+                    "Place your index and middle fingers on the side of the neck, "
+                    "just beside the windpipe.",
+                )
+            else:
+                clear_error("pulse")
+            if state["pulse_error"] != is_wrong or state["pulse_correct"] != is_correct:
+                state["pulse_error"] = is_wrong
+                state["pulse_correct"] = is_correct
+                draw_screen.refresh()
+            elif "pulse_progress" in widgets:
+                widgets["pulse_progress"].set_text(state["pulse_notice"])
+
+        elif step == AED_STEP:
+            if scene in ("neutral", "wrong", "correct"):
+                if scene == "correct":
+                    top, bottom = 1650, 1650
+                    state["aed_pad_valid"] = True
+                    update_error_aware_header(
+                        "aed",
+                        "Place AED Pads",
+                        "Both AED pads are correctly placed.",
+                        status="correct",
+                    )
+                    widgets["aed_pad_status"].set_text("Both pad sensors detected.")
+                elif scene == "wrong":
+                    top, bottom = 1650, 300
+                    state["aed_pad_valid"] = False
+                    update_error_aware_header(
+                        "aed",
+                        "Wrong Pad Placement",
+                        "Pad placement is wrong.",
+                        "Check that both AED pads are correctly positioned and making "
+                        "firm contact with the chest.",
+                    )
+                    widgets["aed_pad_status"].set_text("Wrong pad placement.")
+                else:
+                    top, bottom = 200, 200
+                    state["aed_pad_valid"] = False
+                    update_error_aware_header(
+                        "aed",
+                        "Place AED Pads",
+                        "Waiting for AED pad-sensor readings.",
+                        status="neutral",
+                    )
+                    widgets["aed_pad_status"].set_text("Waiting for both AED pads.")
+                reader.values["FSR1"] = top
+                reader.values["FSR2"] = bottom
+                widgets["aed_continue"].set_enabled(state["aed_pad_valid"])
+                # The pads screen shows these two sensor values permanently.
+                for key in ("FSR1", "FSR2"):
+                    if key in widgets:
+                        widgets[key].set_text(str(reader.values[key]))
+
+        elif step == COMPRESSION_STEP:
+            # One full 10-second initial screen, four independent error
+            # screens, then 10 seconds of correct compressions. The same
+            # sequence runs for both sets before the rescue-breath screen.
+            if scene == "neutral":
+                tracker.count = 0
+                tracker.bpm = None
+                tracker.message = "Begin Compressions"
+                reader.values.update({"Potentiometer": 2700, "FSR1": 0, "FSR2": 500})
+                update_error_aware_header(
+                    "compression",
+                    "Perform 30 Chest Compressions",
+                    "Press hard and fast with your arms straight, allowing full recoil.",
+                    status="neutral",
+                )
+            else:
+                # Visual count is illustrative; the test does not measure
+                # physical compressions and does not require the ESP32.
+                tracker.count = min(
+                    29,
+                    max(
+                        1,
+                        (state["test_scene_index"] - 1) * 6
+                        + int(6 * elapsed / TEST_SENSOR_SCREEN_SECONDS),
+                    ),
+                )
+                rate = 80 if scene == "slow" else 140 if scene == "fast" else 110
+                tracker.bpm = float(rate)
+                top, bottom, pot = 2500, 800, 1550
+                if state["torso"] == "Big":
+                    top, bottom = 3900, 1800
+                if scene == "hands":
+                    top, bottom = 3100, 1200 if state["torso"] == "Small" else 1800
+                    if state["torso"] == "Big":
+                        top = 3200
+                elif scene == "depth":
+                    pot = 2100
+                reader.values.update(
+                    {"Potentiometer": pot, "FSR1": top, "FSR2": bottom}
+                )
+
+                feedback = {
+                    "hands": (
+                        "Adjust Hand Placement",
+                        "Incorrect Hand Placement",
+                        "Keep both hands centered over the lower half of the "
+                        "breastbone, moving them up if they are too low.",
+                    ),
+                    "depth": (
+                        "Press Deeper",
+                        "Compression Too Shallow",
+                        "Push down at least 2 inches (5 cm), then let the chest rise completely.",
+                    ),
+                    "slow": (
+                        "Speed Up",
+                        "Compression Rate Too Slow",
+                        "Aim for 100–120 compressions per minute, keeping an even rhythm.",
+                    ),
+                    "fast": (
+                        "Slow Down",
+                        "Compression Rate Too Fast",
+                        "Aim for 100–120 compressions per minute with a steady, controlled rhythm.",
+                    ),
+                }
+                if scene == "correct":
+                    update_error_aware_header(
+                        "compression",
+                        "Perform 30 Chest Compressions",
+                        "Press hard and fast with your arms straight, allowing full recoil.",
+                        status="correct",
+                    )
+                else:
+                    tracker.message = feedback[scene][0]
+                    heading, subtitle, correction = feedback[scene]
+                    update_error_aware_header(
+                        "compression",
+                        heading,
+                        subtitle,
+                        correction,
+                    )
+            reader.last_reading = now
+            for key in ("Potentiometer", "FSR1", "FSR2"):
+                if key in widgets:
+                    widgets[key].set_text(str(reader.values[key]))
+            widgets["count"].set_text(
+                f"Recorded: {tracker.count} / {TARGET_COMPRESSIONS}"
+            )
+            widgets["bpm"].set_text(
+                f"Estimated rate: {tracker.bpm if tracker.bpm is not None else '--'} BPM"
+            )
+
+        if elapsed >= TEST_SENSOR_SCREEN_SECONDS:
+            test_advance_scene(now, scenes)
+
+    # --------------------------------------------------
     # LIVE SENSOR UPDATES AND STEP TIMERS
     # --------------------------------------------------
 
     def update_ui():
         now = time.monotonic()
+
+        if TEST_MODE:
+            update_test_walkthrough(now)
+            return
 
         compression_active = (
             state["screen"] == "training" and state["step"] == COMPRESSION_STEP
@@ -2975,6 +3311,7 @@ def index():
             sample = simulated_compression(
                 now - state["sim_anchor"],
                 state["torso"],
+                "normal" if state["completed_sets"] else None,
             )
 
             reader.values.update(sample)
@@ -3036,8 +3373,13 @@ def index():
             top = reader.values["FSR1"]
             bottom = reader.values["FSR2"]
             contact = reader.is_live and aed_pads_detected(top, bottom)
+            feedback_grace_seconds = (
+                TEST_SENSOR_SCREEN_SECONDS
+                if TEST_MODE
+                else AED_PAD_FEEDBACK_GRACE_SECONDS
+            )
             feedback_delay_elapsed = (
-                now - state["aed_sim_anchor"] >= AED_PAD_FEEDBACK_GRACE_SECONDS
+                now - state["aed_sim_anchor"] >= feedback_grace_seconds
             )
 
             if reader.is_live and top is not None and bottom is not None:
@@ -3054,6 +3396,8 @@ def index():
             # Confirmed contact can show success during the startup interval;
             # invalid placement remains neutral until the grace period ends.
             if contact and state["aed_pad_feedback_ready"]:
+                if not state["aed_pad_valid"]:
+                    state["aed_pad_valid_since"] = now
                 state["aed_pad_valid"] = True
 
             if state["aed_pad_valid"]:
@@ -3082,6 +3426,26 @@ def index():
                     "firm contact with the chest.",
                 )
                 widgets["aed_pad_status"].set_text("Wrong pad placement.")
+
+        if TEST_MODE and state["screen"] == "training" and state["step"] == AED_STEP:
+            if (
+                state["aed_phase"] == "pads"
+                and state["aed_pad_valid"]
+                and state["aed_pad_valid_since"] is not None
+                and now - state["aed_pad_valid_since"] >= TEST_SENSOR_SCREEN_SECONDS
+            ):
+                set_aed_phase("analysis")
+                return
+            if (
+                state["aed_phase"] in ("analysis", "shock")
+                and state["aed_phase_since"] is not None
+                and now - state["aed_phase_since"] >= TEST_SENSOR_SCREEN_SECONDS
+            ):
+                if state["aed_phase"] == "analysis":
+                    set_aed_phase("shock")
+                else:
+                    finish_aed_step()
+                return
 
         # --------------------------------------------------
         # PULSE FINGER PLACEMENT (NO AUTO-ADVANCE ON A TIMER)
@@ -3115,7 +3479,12 @@ def index():
             else:
                 pulse_state = "wrong"
 
-            if now - state["pulse_sim_anchor"] < PULSE_FEEDBACK_GRACE_SECONDS:
+            pulse_grace_seconds = (
+                TEST_SENSOR_SCREEN_SECONDS
+                if TEST_MODE
+                else PULSE_FEEDBACK_GRACE_SECONDS
+            )
+            if now - state["pulse_sim_anchor"] < pulse_grace_seconds:
                 pulse_state = "initial"
 
             if pulse_state == "correct":
@@ -3196,7 +3565,18 @@ def index():
             return
 
         # Advance after 30 completed compressions.
-        if compression_active and tracker.count >= TARGET_COMPRESSIONS:
+        compression_demo_in_progress = (
+            TEST_MODE
+            and TEST_COMPRESSION_SCENARIO == "demo"
+            and state["completed_sets"] == 0
+            and state["sim_anchor"] is not None
+            and now - state["sim_anchor"] < TEST_COMPRESSION_DEMO_SECONDS
+        )
+        if (
+            compression_active
+            and tracker.count >= TARGET_COMPRESSIONS
+            and not compression_demo_in_progress
+        ):
             state["completed_sets"] += 1
             enter_step(RESCUE_BREATH_STEP)
             return
