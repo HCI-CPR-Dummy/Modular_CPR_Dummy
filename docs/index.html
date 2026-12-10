@@ -243,6 +243,31 @@
                 <img src="assets/ui-after.webp" alt="Final CPR training interface in test mode showing the check for responsiveness step" loading="lazy">
                 <figcaption>Final training interface (test mode)</figcaption>
             </figure>
+            <h3>Audio Feedback</h3>
+            <p>We use different sounds so trainees can focus on the mannequin instead of constantly looking at the screen.</p>
+            <div class="audio-examples">
+                <div>
+                    <p><strong>Move Forward Sound</strong><br>Plays when a step is completed to let the trainee know they can move on to the next step.</p>
+                    <audio controls preload="none" aria-label="Move forward sound">
+                        <source src="assets/audio/move-forward.mp3" type="audio/mpeg">
+                        <a href="assets/audio/move-forward.mp3">Listen to the move forward sound</a>
+                    </audio>
+                </div>
+                <div>
+                    <p><strong>Error Sound</strong><br>Plays when the system detects a mistake during training.</p>
+                    <audio controls preload="none" aria-label="Error sound">
+                        <source src="assets/audio/error.mp3" type="audio/mpeg">
+                        <a href="assets/audio/error.mp3">Listen to the error sound</a>
+                    </audio>
+                </div>
+                <div>
+                    <p><strong>Metronome Sound</strong><br>Plays when the compression rate is incorrect to help the trainee adjust their speed.</p>
+                    <audio controls preload="none" aria-label="Metronome sound">
+                        <source src="assets/audio/metronome.mp3" type="audio/mpeg">
+                        <a href="assets/audio/metronome.mp3">Listen to the metronome sound</a>
+                    </audio>
+                </div>
+            </div>
             <h3>Error Feedback Demonstrations</h3>
             <p>These videos show different errors that the prototype is designed to detect during training. Turn on the sound to hear the feedback.</p>
             <div class="videos error-videos">
@@ -286,7 +311,7 @@
 
         <section id="team">
             <h2>Team</h2>
-            <p>Mehmet F., Alex M., and Michaela F.</p>
+            <p>Alex M., Mehmet F., and Michaela F.</p>
             <p>Olin HCI Fall 2026</p>
         </section>
     </main>
