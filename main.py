@@ -18,7 +18,7 @@ BAUD_RATE = 115200
 
 # True = simulated readings
 # False = physical ESP32
-TEST_MODE = False
+TEST_MODE = True
 
 TEST_DISCONNECTED_SECONDS = 3.0
 TEST_CONNECTED_SCREEN_SECONDS = (
@@ -30,9 +30,9 @@ TEST_SENSOR_SCREEN_SECONDS = 10.0  # Every sensor/feedback demonstration scene.
 
 # TEST_MODE storyboard (each scene lasts TEST_SENSOR_SCREEN_SECONDS):
 # Pulse: gray -> wrong -> green
-# AED pads: gray -> wrong -> green -> analysis -> shock
+# Optional AED button: remove clothes -> gray -> wrong -> green -> analysis -> shock
 # Each compression set: gray -> hands -> depth -> slow -> fast -> green
-# All purely instructional screens keep their original step durations.
+# Standard non-sensor steps are 5 seconds longer; interlock/position remain unchanged.
 
 
 TEST_READINGS = {
@@ -47,7 +47,8 @@ TEST_RATE_BPM = 110
 # 0 = stop; 1 = first DFPlayer track; 2 = second DFPlayer track.
 # The Arduino sketch chooses root-track indexing (0x03) by default,
 # matching the user's original working sketch.
-# The ESP32 repeats the sound until told to stop or change tracks.
+# The ESP32 repeats errors until told to stop or change tracks.
+# STEP:3 is a separate ONE-SHOT transition effect on updated firmware.
 SOUND_HEARTBEAT_SECONDS = 0.75
 
 # Error-screen demonstration while TEST_MODE is True.
@@ -81,12 +82,13 @@ PULSE_SENSOR_KEY = "PulseFSR"
 # A reading at or above the threshold indicates correct placement.
 # None means NOT CONFIGURED: real training cannot advance past pulse check.
 PULSE_FSR_THRESHOLD = 500
-PULSE_HOLD_SECONDS = 5.0
+PULSE_CHECK_SECONDS = 5.0
+PULSE_HOLD_SECONDS = PULSE_CHECK_SECONDS
 PULSE_SENSOR_TIMEOUT_SECONDS = 0.8
 
 # In test mode only: demonstrate the error screen first, then
 # simulate placing fingers correctly and holding them for 5 seconds.
-TEST_PULSE_WRONG_SECONDS = TEST_SENSOR_SCREEN_SECONDS * 2
+TEST_PULSE_WRONG_SECONDS = PULSE_CHECK_SECONDS
 TEST_PULSE_WRONG_READING = 200
 TEST_PULSE_CORRECT_READING = 3500
 TEST_PULSE_THRESHOLD = 2500
@@ -137,15 +139,16 @@ MIN_PRESS_INTERVAL = 0.30
 TARGET_COMPRESSIONS = 30
 MIN_RATE_BPM = 100
 MAX_RATE_BPM = 120
-RESCUE_BREATH_DURATION = 15.0
+RESCUE_BREATH_DURATION = 20.0  # +5 seconds; sensor-based steps are unchanged.
 
 # FSR1 and FSR2 are temporarily used for AED pad-placement detection.
 # These are separate from the torso-specific hand-compression thresholds.
 AED_PAD_FSR_THRESHOLD = 1000  # BOTH readings must be STRICTLY > 1000
 AED_PAD_SIGNIFICANT_CHANGE = 50
 AED_PAD_FEEDBACK_GRACE_SECONDS = 4.0
-PULSE_FEEDBACK_GRACE_SECONDS = 5.0
+PULSE_FEEDBACK_GRACE_SECONDS = PULSE_CHECK_SECONDS
 
+AED_REMOVAL_STEP = 3  # Only entered from the AED side pathway.
 AED_STEP = 4
 INTERLOCK_STEP = 5
 BODY_POSITION_STEP = 6
@@ -177,7 +180,7 @@ STEPS = [
         "video": "shake_shoulders.mp4",
         "placeholder": 'Gently shake their shoulders and ask: "Are you OK?"',
         "icon": "record_voice_over",
-        "duration": 10.0,
+        "duration": 15.0,
     },
     {
         "heading": "Check for Pulse",
@@ -185,7 +188,7 @@ STEPS = [
         "image": "check_pulse.jpg",
         "placeholder": "Feel for a carotid pulse using two fingers.",
         "icon": "favorite",
-        "duration": 5.0,
+        "duration": PULSE_CHECK_SECONDS,
     },
     {
         "heading": "Check Breathing",
@@ -195,7 +198,7 @@ STEPS = [
             "Continue assessing breathing and pulse " "without delaying CPR."
         ),
         "icon": "air",
-        "duration": 10.0,
+        "duration": 15.0,
     },
     {
         "heading": "Remove Clothing",
@@ -203,7 +206,7 @@ STEPS = [
         "image": "remove_clothing.jpg",
         "placeholder": "Expose the chest before placing the AED pads.",
         "icon": "checkroom",
-        "duration": 10.0,
+        "duration": 15.0,
     },
     {
         "heading": "Turn On AED and Place Pads",
@@ -268,6 +271,21 @@ class SensorReader:
         self.last_sound_ack = None  # Acknowledgement from the updated ESP32 sketch.
         self.last_sound_ack_at = 0.0
         self.last_sound_error = None
+
+    def play_step_sound(self):
+        """One-shot DFPlayer track 0003, without disturbing sensor streaming.
+
+        Requires the matching updated ESP32 sketch. TEST_MODE deliberately
+        does not open COM4 so simulated training works without the manikin.
+        """
+        if TEST_MODE or self.connection is None:
+            return
+        try:
+            self.connection.write(b"STEP:3\n")
+            print("[DFPLAYER -> ESP32] STEP:3", flush=True)
+        except (serial.SerialException, OSError) as exc:
+            self.last_sound_error = str(exc)
+            self.disconnect()
 
     def send_sound(self, sound_id):
         """Keep the ESP32's DFPlayer in sync via the same serial link."""
@@ -390,6 +408,9 @@ class SensorReader:
         self.connection_error = None
 
     def parse_line(self, line):
+        if line.startswith("STEP_ACK:3"):
+            print("[ESP32 -> DFPLAYER] STEP_ACK:3", flush=True)
+            return
         # The updated ESP32 confirms receipt of our sound commands.
         if line.startswith("SOUND_ACK:"):
             try:
@@ -523,6 +544,8 @@ class CompressionTracker:
         self.count = 0
         self.deep_count = 0
         self.good_hand_count = 0
+        # True only for the most recently COMPLETED compression (not accumulated).
+        self.last_compression_correct = False
 
         self.intervals = deque(maxlen=5)
         self.bpm = None
@@ -657,6 +680,7 @@ class CompressionTracker:
 
                 if hand_ok is True:
                     self.good_hand_count += 1
+                self.last_compression_correct = depth_ok and hand_ok is True
 
                 # ----------------------------------
                 # Feedback priority
@@ -1535,6 +1559,71 @@ def index():
         }
 
 
+        /* Keep pulse guidance/timer readable and CENTERED underneath the
+           heading and instructions, rather than in the icon's grid column. */
+        .screen-content .pulse-countdown {
+            font-size: clamp(18px, 2vw, 28px) !important;
+            font-weight: 700 !important;
+            line-height: 1.3;
+            text-align: center;
+            width: 100%;
+            max-width: 720px;
+            justify-self: center;
+            overflow-wrap: anywhere;
+        }
+        .feedback-header > .pulse-countdown {
+            grid-column: 2;
+            grid-row: 3;
+        }
+        /* During training, AED is in the SAME bottom control row as Pause:
+           Pause at the left edge, AED at the right edge. */
+        .aed-quick-button {
+            min-width: 156px;
+            min-height: 64px;
+            padding: 0 20px;
+            border-radius: 12px;
+            background: #171717 !important;
+            color: #fff !important;
+            font-size: clamp(17px, 1.9vw, 22px) !important;
+            font-weight: 700;
+        }
+        .screen-content .aed-quick-button .q-icon {
+            font-size: 30px !important;
+        }
+        .training-footer > .aed-footer-control {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+            align-self: end;
+        }
+        /* Paused and Mistake Review have no training footer; anchor AED
+           to the bottom-right of the same card instead. */
+        .aed-corner-button {
+            position: absolute !important;
+            bottom: clamp(10px, 1.5vh, 18px);
+            right: clamp(10px, 1.5vw, 20px);
+            z-index: 4;
+        }
+        @media (max-width: 850px) {
+            .training-footer {
+                grid-template-columns: minmax(85px, 1fr) minmax(0, 3fr) minmax(156px, 1fr) !important;
+                grid-template-rows: auto auto;
+            }
+            .training-footer > .sensor-diagnostics {
+                grid-column: 1 / 4;
+                grid-row: 1;
+            }
+            .training-footer > .training-pause-control {
+                grid-column: 1;
+                grid-row: 2;
+            }
+            .training-footer > .aed-footer-control {
+                grid-column: 3;
+                grid-row: 2;
+            }
+            .screen-review { padding-bottom: 78px !important; }
+        }
+
         /* Second layout pass: based on the actual 1521 x 730 screenshots.
            Keep the large feedback header and adapt the media to the space
            left by the controls, even when live diagnostics are expanded. */
@@ -1797,12 +1886,14 @@ def index():
         "review_index": 0,
         "test_scene_index": 0,
         "test_scene_started": None,
+        "aed_active": False,
+        "aed_return": None,
     }
 
     widgets = {}
 
     # DFPlayer Mini lives on the ESP32, not in the browser.
-    # The ESP32 listens for SOUND:0, SOUND:1 and SOUND:2 on COM4.
+    # The ESP32 listens for SOUND:0/1/2 (error loops) and STEP:3 (one-shot).
     # Keep sending the current state periodically: if the PC crashes,
     # the ESP32 sketch's 3-second watchdog stops the audio.
     def sync_error_audio():
@@ -1827,6 +1918,12 @@ def index():
         if state["active_errors"].get(context) == signature:
             return
         state["active_errors"][context] = signature
+        # An AED demonstration launched from Mistake Review is not part of
+        # the completed training run and must not alter its recorded results.
+        interrupted = state.get("aed_return") or {}
+        if state.get("aed_active") and interrupted.get("screen") == "review":
+            sync_error_audio()
+            return
 
         media_by_context = {
             "pulse": ("Check for Pulse", None, "check_pulse.jpg"),
@@ -1891,6 +1988,8 @@ def index():
             else 0.0
         )
         state["screen"] = "summary"
+        state["aed_active"] = False
+        state["aed_return"] = None
         sync_error_audio()
         state["deadline"] = None
         state["review_index"] = 0
@@ -2059,7 +2158,10 @@ def index():
     # TRAINING NAVIGATION
     # --------------------------------------------------
 
-    def enter_step(step):
+    def enter_step(step, preserve_compression_tracker=False):
+        # AED is an optional interrupt, never part of the normal CPR timeline.
+        if step in (AED_REMOVAL_STEP, AED_STEP) and not state["aed_active"]:
+            step = INTERLOCK_STEP
         if step == RESCUE_BREATH_STEP + 1:
             finish_training()
             return
@@ -2111,12 +2213,101 @@ def index():
             state["remaining"] = 0.0
             state["deadline"] = None
 
-        if step == COMPRESSION_STEP:
-            # Each new set starts with a fresh compression count.
+        if step == INTERLOCK_STEP and not state["aed_active"]:
+            # Calibrate at rest as soon as the trainee reaches the hand setup.
+            # One complete, correct compression here OR on body positioning
+            # should jump to the counter with that compression included.
             tracker.reset()
+            reader.samples.clear()
+
+        if step == COMPRESSION_STEP:
+            if not preserve_compression_tracker:
+                tracker.reset()  # New 30-compression set.
             reader.samples.clear()
             state["sim_anchor"] = time.monotonic()
 
+        reader.play_step_sound()
+        draw_screen.refresh()
+
+    def open_aed_pathway():
+        """Interrupt any active screen and resume it at precisely its old state."""
+        if state["screen"] not in ("training", "paused", "review"):
+            return
+        if state["aed_active"]:
+            return  # Never recursively enter another AED workflow.
+
+        now = time.monotonic()
+        saved = {
+            "screen": state["screen"],
+            "step": state["step"],
+            "remaining": (
+                max(0.0, state["deadline"] - now)
+                if state["deadline"] is not None
+                else state["remaining"]
+            ),
+            "had_deadline": state["deadline"] is not None,
+            "pulse_error": state["pulse_error"],
+            "pulse_correct": state["pulse_correct"],
+            "pulse_notice": state["pulse_notice"],
+            "pulse_hold_started": state["pulse_hold_started"],
+            "pulse_sim_anchor": state["pulse_sim_anchor"],
+            "sim_anchor": state["sim_anchor"],
+            "test_scene_index": state["test_scene_index"],
+            "test_scene_started": state["test_scene_started"],
+            "active_errors": dict(state["active_errors"]),
+            "review_index": state["review_index"],
+            "interrupted_at": now,
+        }
+        if state["screen"] == "paused" and state["paused_at"] is not None:
+            state["paused_total"] += max(0.0, now - state["paused_at"])
+            state["paused_at"] = None
+
+        state["aed_return"] = saved
+        state["aed_active"] = True
+        state["active_errors"].clear()
+        sync_error_audio()
+        # Clothing removal is the first part of the separate AED workflow.
+        enter_step(AED_REMOVAL_STEP)
+
+    def return_from_aed():
+        """Restore the interrupted screen, remaining time and its counters."""
+        saved = state["aed_return"]
+        if not saved:
+            return
+        now = time.monotonic()
+        interruption = now - saved["interrupted_at"]
+        state["aed_active"] = False
+        state["aed_return"] = None
+        state["active_errors"].clear()
+        clear_error("aed")
+        state["step"] = saved["step"]
+        state["screen"] = saved["screen"]
+        state["remaining"] = saved["remaining"]
+        state["deadline"] = (
+            (now + saved["remaining"] if saved["had_deadline"] else None)
+            if saved["screen"] == "training"
+            else None
+        )
+        state["pulse_error"] = saved["pulse_error"]
+        state["pulse_correct"] = saved["pulse_correct"]
+        state["pulse_notice"] = saved["pulse_notice"]
+        state["review_index"] = saved["review_index"]
+        state["test_scene_index"] = saved["test_scene_index"]
+        for field in (
+            "pulse_hold_started",
+            "pulse_sim_anchor",
+            "sim_anchor",
+            "test_scene_started",
+        ):
+            value = saved[field]
+            state[field] = value + interruption if value is not None else None
+        if saved["step"] in (INTERLOCK_STEP, BODY_POSITION_STEP, COMPRESSION_STEP):
+            tracker.resume_after(interruption)
+        state["active_errors"] = saved["active_errors"]
+        state["paused_at"] = now if saved["screen"] == "paused" else None
+        reader.samples.clear()
+        sync_error_audio()
+        reader.play_step_sound()
         draw_screen.refresh()
 
     def set_aed_phase(phase):
@@ -2138,14 +2329,17 @@ def index():
                 sequence.index(phase) if phase in ("analysis", "shock") else 0
             )
             state["test_scene_started"] = time.monotonic()
+        changed = state["aed_phase"] != phase
         state["aed_phase"] = phase
         state["aed_phase_since"] = time.monotonic()
+        if changed:
+            reader.play_step_sound()
         draw_screen.refresh()
 
     def finish_aed_step():
-        # Following the simulated AED's decision, begin CPR setup immediately.
+        # The AED workflow returns to its interrupted step, not to interlock.
         if state["screen"] == "training" and state["step"] == AED_STEP:
-            enter_step(INTERLOCK_STEP)
+            return_from_aed()
 
     def start_training():
         if not reader.is_live:
@@ -2172,6 +2366,8 @@ def index():
         state["active_errors"].clear()
         state["review_index"] = 0
         state["completed_sets"] = 0
+        state["aed_active"] = False
+        state["aed_return"] = None
         enter_step(0)
 
     def pause_training():
@@ -2217,8 +2413,9 @@ def index():
 
         if state["step"] == AED_STEP:
             # Freeze the AED test demonstration while paused.
-            if state["aed_sim_anchor"] is not None:
-                state["aed_sim_anchor"] += pause_duration
+            for field in ("aed_sim_anchor", "aed_phase_since", "aed_pad_valid_since"):
+                if state[field] is not None:
+                    state[field] += pause_duration
 
         if state["step"] == PULSE_STEP:
             # Exclude paused time from the 5-second finger-placement hold.
@@ -2227,7 +2424,7 @@ def index():
             if state["pulse_sim_anchor"] is not None:
                 state["pulse_sim_anchor"] += pause_duration
 
-        if state["step"] == COMPRESSION_STEP:
+        if state["step"] in (INTERLOCK_STEP, BODY_POSITION_STEP, COMPRESSION_STEP):
             tracker.resume_after(pause_duration)
 
             if state["sim_anchor"] is not None:
@@ -2279,6 +2476,8 @@ def index():
             review_index=0,
             test_scene_index=0,
             test_scene_started=None,
+            aed_active=False,
+            aed_return=None,
         )
 
         draw_screen.refresh()
@@ -2647,23 +2846,8 @@ def index():
                                                 "Waiting for both AED pad sensors."
                                             ).classes("aed-pad-status font-bold")
 
-                                            with ui.row().classes(
-                                                "w-full justify-center gap-4 flex-wrap"
-                                            ):
-                                                for key, title in (
-                                                    ("FSR1", "FSR 1 (top)"),
-                                                    ("FSR2", "FSR 2 (bottom)"),
-                                                ):
-                                                    with ui.column().classes(
-                                                        "items-center bg-gray-100 "
-                                                        "rounded-lg p-3 min-w-32"
-                                                    ):
-                                                        ui.label(title).classes(
-                                                            "font-bold"
-                                                        )
-                                                        widgets[key] = ui.label(
-                                                            "--"
-                                                        ).classes("sensor-value")
+                                            # Keep pad-contact checks internally, but do not
+                                            # show raw FSR sensor values on the AED screen.
 
                                             widgets["aed_continue"] = (
                                                 ui.button(
@@ -2804,7 +2988,7 @@ def index():
                                         widgets["pulse_progress"] = ui.label(
                                             state["pulse_notice"]
                                         ).classes(
-                                            "text-lg font-bold text-gray-600 "
+                                            "pulse-countdown font-bold text-gray-600 "
                                             "text-center"
                                         )
 
@@ -2996,6 +3180,17 @@ def index():
                                 )
                                 ui.label("Press Esc to pause").classes("pause-shortcut")
 
+                            # AED is a detour, not a nested detour: hide its
+                            # button completely while any AED stage is active.
+                            if not state["aed_active"]:
+                                ui.button(
+                                    "AED",
+                                    on_click=open_aed_pathway,
+                                    icon="monitor_heart",
+                                ).classes("aed-quick-button aed-footer-control").props(
+                                    "no-caps"
+                                )
+
                     # ------------------------------
                     # PAUSED SCREEN
                     # ------------------------------
@@ -3028,6 +3223,16 @@ def index():
                             icon="restart_alt",
                         ).classes("secondary-action w-full").props("outline no-caps")
 
+                    # Paused / Review: keep AED bottom-right only when not
+                    # already in the separate AED pathway.
+                    if (
+                        state["screen"] in ("paused", "review")
+                        and not state["aed_active"]
+                    ):
+                        ui.button(
+                            "AED", on_click=open_aed_pathway, icon="monitor_heart"
+                        ).classes("aed-quick-button aed-corner-button").props("no-caps")
+
     draw_screen()
 
     # --------------------------------------------------
@@ -3056,6 +3261,7 @@ def index():
                     clear_error("aed")
                     state["aed_phase"] = next_scene
                     state["aed_phase_since"] = now
+                    reader.play_step_sound()
                     draw_screen.refresh()
             return
 
@@ -3119,7 +3325,16 @@ def index():
         scene = scenes[state["test_scene_index"]]
         started = state["test_scene_started"]
         elapsed = max(0.0, now - started) if started is not None else 0.0
-        remaining = max(0.0, TEST_SENSOR_SCREEN_SECONDS - elapsed)
+        scene_duration = (
+            TEST_SENSOR_SCREEN_SECONDS + 5.0
+            if step == AED_STEP and scene in ("analysis", "shock")
+            else (
+                PULSE_CHECK_SECONDS
+                if step == PULSE_STEP
+                else TEST_SENSOR_SCREEN_SECONDS
+            )
+        )
+        remaining = max(0.0, scene_duration - elapsed)
 
         if step == PULSE_STEP:
             is_wrong = scene == "wrong"
@@ -3131,7 +3346,7 @@ def index():
             )
             reader.last_pulse_reading = now
             state["pulse_notice"] = (
-                f"Correct finger placement. Next step in {remaining:.0f} seconds."
+                f"Correct finger placement. Hold for {remaining:.0f} more seconds."
                 if is_correct
                 else (
                     "Move your fingers beside the windpipe."
@@ -3192,10 +3407,6 @@ def index():
                 reader.values["FSR1"] = top
                 reader.values["FSR2"] = bottom
                 widgets["aed_continue"].set_enabled(state["aed_pad_valid"])
-                # The pads screen shows these two sensor values permanently.
-                for key in ("FSR1", "FSR2"):
-                    if key in widgets:
-                        widgets[key].set_text(str(reader.values[key]))
 
         elif step == COMPRESSION_STEP:
             # One full 10-second initial screen, four independent error
@@ -3288,7 +3499,7 @@ def index():
                 f"Estimated rate: {tracker.bpm if tracker.bpm is not None else '--'} BPM"
             )
 
-        if elapsed >= TEST_SENSOR_SCREEN_SECONDS:
+        if elapsed >= scene_duration:
             test_advance_scene(now, scenes)
 
     # --------------------------------------------------
@@ -3304,6 +3515,11 @@ def index():
 
         compression_active = (
             state["screen"] == "training" and state["step"] == COMPRESSION_STEP
+        )
+        early_compression_active = (
+            state["screen"] == "training"
+            and not state["aed_active"]
+            and state["step"] in (INTERLOCK_STEP, BODY_POSITION_STEP)
         )
 
         # Simulated compression waveform in TEST_MODE.
@@ -3326,11 +3542,23 @@ def index():
             )
 
         else:
-            if state["screen"] == "training" and state["step"] == BODY_POSITION_STEP:
-                # This is an instructional posture screen, never an FSR evaluation.
-                reader.samples.clear()
-            else:
-                reader.poll()
+            reader.poll()
+
+            if early_compression_active and reader.is_live:
+                # No error screen on the hand/interlock instruction steps.
+                # Simply watch for ONE completed, valid, depth-correct cycle.
+                while reader.samples:
+                    timestamp, values = reader.samples.popleft()
+                    tracker.sample(
+                        values["Potentiometer"],
+                        values["FSR1"],
+                        values["FSR2"],
+                        timestamp,
+                        state["torso"],
+                    )
+                    if tracker.count >= 1 and tracker.last_compression_correct:
+                        enter_step(COMPRESSION_STEP, preserve_compression_tracker=True)
+                        return
 
             if compression_active and reader.is_live:
                 # Process every Arduino sample, not only the
