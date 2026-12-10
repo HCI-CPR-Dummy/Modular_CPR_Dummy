@@ -120,6 +120,25 @@
             </div>
             <p>During testing, we learned that the foam covered some of the anatomical landmarks that trainees use to find the correct hand placement. We realized that we needed to consider the shape of the torso, not just its size.</p>
 
+            <h3>Early Feedback Demonstrations</h3>
+            <p>We tested the audio and vibration components separately before integrating the hardware and software. We later decided to focus on detecting pulse-check placement rather than simulating a pulse.</p>
+            <div class="videos early-videos">
+                <figure class="video-figure">
+                    <video controls playsinline preload="none" poster="assets/videos/early-compression-placement.jpg" aria-label="Early chest compression hand placement feedback">
+                        <source src="assets/videos/early-compression-placement.mp4" type="video/mp4">
+                        <a href="assets/videos/early-compression-placement.mp4">Watch the video</a>
+                    </video>
+                    <figcaption>Early chest compression hand placement feedback</figcaption>
+                </figure>
+                <figure class="video-figure">
+                    <video controls playsinline preload="none" poster="assets/videos/early-pulse-vibration.jpg" aria-label="Early pulse simulation">
+                        <source src="assets/videos/early-pulse-vibration.mp4" type="video/mp4">
+                        <a href="assets/videos/early-pulse-vibration.mp4">Watch the video</a>
+                    </video>
+                    <figcaption>Early pulse simulation (not in final design)</figcaption>
+                </figure>
+            </div>
+
             <h3>High-Fidelity Prototype</h3>
             <p>During high fidelity, we added side extensions to make the mannequin wider, worked on integrating the sensors, and started developing the training interface using Python and NiceGUI instead of Figma.</p>
             <div class="photos two">
@@ -174,6 +193,10 @@
             <h3>Usability Testing</h3>
             <p>We tested two versions of our high-fidelity prototype with five participants on December 4, 7, and 8. Three had no previous CPR training, and two had some previous training. Due to limited access to EMTs, we tested with people outside our original people group.</p>
             <p>Each participant completed two or three rounds of a simulated CPR training session and reviewed their mistakes after each round. We wanted to see if participants could learn the procedure through repeated practice and understand the audio and visual feedback without constantly looking at the screen.</p>
+            <figure class="wide-figure engagement-final">
+                <img src="assets/final-engagement.webp" alt="Participant using the CPR mannequin while the training interface displays the breathing-check step on a laptop" loading="lazy">
+                <figcaption>Usability testing with the mannequin and training interface</figcaption>
+            </figure>
             <h3>What We Learned</h3>
             <ul>
                 <li>Four out of five participants felt that they understood CPR better after practicing.</li>
@@ -202,15 +225,56 @@
                     <figcaption>Removable components of the mannequin</figcaption>
                 </figure>
             </div>
+            <h3>Modularity</h3>
+            <p>The video shows how the clothing, breast attachments, and foam padding can be removed and changed.</p>
+            <div class="videos single-video">
+                <figure class="video-figure">
+                    <video controls playsinline preload="none" poster="assets/videos/modularity.jpg" aria-label="Changing the body attachments">
+                        <source src="assets/videos/modularity.mp4" type="video/mp4">
+                        <a href="assets/videos/modularity.mp4">Watch the video</a>
+                    </video>
+                    <figcaption>Changing the body attachments</figcaption>
+                </figure>
+            </div>
             <h3>Digital Interface and Sensors</h3>
             <p>The system is designed to detect AED pad placement, pulse-check placement, and compression rate, depth, and hand placement. The interface is designed to provide visual and audio feedback and allow trainees to review their performance after training.</p>
             <p>We tested the interface and its feedback with participants and made changes between the two iterations. The foam attachments are still a simplified representation of different body types, and the accuracy of the sensors and the physical model would need further testing.</p>
-            <p class="todo"><mark>Pictures of the final prototype with the interface</mark></p>
             <figure class="wide-figure final-ui">
                 <img src="assets/ui-after.webp" alt="Final CPR training interface in test mode showing the check for responsiveness step" loading="lazy">
                 <figcaption>Final training interface (test mode)</figcaption>
             </figure>
-            <p class="todo"><mark>Final demonstration video</mark></p>
+            <h3>Error Feedback Demonstrations</h3>
+            <p>These videos show different errors that the prototype is designed to detect during training. Turn on the sound to hear the feedback.</p>
+            <div class="videos error-videos">
+                <figure class="video-figure">
+                    <video controls playsinline preload="none" poster="assets/videos/pulse-check-placement-error.jpg" aria-label="Pulse Check Placement Error">
+                        <source src="assets/videos/pulse-check-placement-error.mp4" type="video/mp4">
+                        <a href="assets/videos/pulse-check-placement-error.mp4">Watch the video</a>
+                    </video>
+                    <figcaption>Pulse Check Placement Error</figcaption>
+                </figure>
+                <figure class="video-figure">
+                    <video controls playsinline preload="none" poster="assets/videos/aed-pad-placement-error.jpg" aria-label="AED Pad Placement Error">
+                        <source src="assets/videos/aed-pad-placement-error.mp4" type="video/mp4">
+                        <a href="assets/videos/aed-pad-placement-error.mp4">Watch the video</a>
+                    </video>
+                    <figcaption>AED Pad Placement Error</figcaption>
+                </figure>
+                <figure class="video-figure">
+                    <video controls playsinline preload="none" poster="assets/videos/chest-compression-placement-error.jpg" aria-label="Chest Compression Hand Placement Error">
+                        <source src="assets/videos/chest-compression-placement-error.mp4" type="video/mp4">
+                        <a href="assets/videos/chest-compression-placement-error.mp4">Watch the video</a>
+                    </video>
+                    <figcaption>Chest Compression Hand Placement Error</figcaption>
+                </figure>
+                <figure class="video-figure">
+                    <video controls playsinline preload="none" poster="assets/videos/compression-rate-error.jpg" aria-label="Chest Compression Rate Error">
+                        <source src="assets/videos/compression-rate-error.mp4" type="video/mp4">
+                        <a href="assets/videos/compression-rate-error.mp4">Watch the video</a>
+                    </video>
+                    <figcaption>Chest Compression Rate Error</figcaption>
+                </figure>
+            </div>
             <p><a href="https://github.com/HCI-CPR-Dummy/Modular_CPR_Dummy">Final UI (GitHub repository and setup instructions)</a></p>
         </section>
 
